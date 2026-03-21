@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Riley Quick Bids</title>
+  <style>
+    :root {
+      --blue: #1a6fc4;
+      --blue-dark: #145a9e;
+      --green: #2a9d5c;
+      --red: #d64045;
+      --gray-bg: #f4f6f9;
+      --gray-border: #d0d7e2;
+      --text: #1e2330;
+      --text-light: #6b7280;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--gray-bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      color: white;
+      padding: 18px 24px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.3px; }
+    header p  { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
+
+    .btn-print {
+      background: white;
+      color: var(--blue);
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-print:active { opacity: 0.8; }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-light);
+      margin-bottom: 14px;
+    }
+
+    /* ── Grid for job info ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .info-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: white;
+      -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    /* ── Line items table ── */
+    .line-items-header {
+      display: grid;
+      grid-template-columns: 1fr 80px 100px 100px 44px;
+      gap: 8px;
+      padding: 0 0 6px;
+      border-bottom: 2px solid var(--gray-border);
+      margin-bottom: 8px;
+    }
+    .line-items-header span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+    }
+    .line-items-header span:nth-child(n+2) { text-align: right; }
+
+    #line-items { display: flex; flex-direction: column; gap: 8px; }
+
+    .line-item {
+      display: grid;
+      grid-template-columns: 1fr 80px 100px 100px 44px;
+      gap: 8px;
+      align-items: center;
+    }
+    .line-item input { margin: 0; }
+    .line-item input[type="number"] { text-align: right; }
+    .line-item .subtotal {
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding-right: 4px;
+    }
+    .btn-remove {
+      background: none;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      color: var(--red);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .btn-remove:active { background: #fdecea; }
+
+    .btn-add {
+      margin-top: 12px;
+      background: none;
+      border: 2px dashed var(--blue);
+      color: var(--blue);
+      border-radius: var(--radius);
+      padding: 12px;
+      width: 100%;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-add:active { background: #eaf2fb; }
+
+    /* ── Totals ── */
+    .totals {
+      margin-top: 4px;
+      border-top: 2px solid var(--gray-border);
+      padding-top: 14px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+    .totals-row .label { font-size: 0.9rem; color: var(--text-light); min-width: 140px; text-align: right; }
+    .totals-row .value { font-size: 0.95rem; min-width: 100px; text-align: right; }
+    .totals-row.grand .label { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .totals-row.grand .value { font-size: 1.25rem; font-weight: 700; color: var(--green); }
+
+    .tax-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .tax-row label { margin: 0; font-size: 0.9rem; color: var(--text-light); min-width: 140px; text-align: right; }
+    .tax-row input {
+      width: 80px;
+      text-align: right;
+      padding: 7px 10px;
+    }
+
+    /* ── Notes ── */
+    /* ── New estimate button ── */
+    .btn-new {
+      display: block;
+      width: 100%;
+      background: var(--gray-bg);
+      border: 2px solid var(--gray-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-new:active { background: #e8ecf2; }
+
+    /* ── Print styles ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      body { background: white; }
+      header { -webkit-print-color-adjust: exact; }
+
+      .btn-print, .btn-add, .btn-remove, .btn-new, .no-print { display: none !important; }
+
+      main { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+
+      input, textarea {
+        border: none;
+        padding: 0;
+        font-size: inherit;
+        background: transparent;
+      }
+      input[type="number"] { text-align: right; }
+
+      .line-item input { border: none; }
+    }
+
+    /* ── Responsive: single column on small phones ── */
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .info-grid .full { grid-column: 1; }
+
+      .line-items-header,
+      .line-item {
+        grid-template-columns: 1fr 60px 80px 80px 36px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Riley Quick Bids</h1>
+    <p>Field Estimating</p>
+  </div>
+  <button class="btn-print" onclick="window.print()">Print / PDF</button>
+</header>
+
+<main>
+
+  <!-- Job Info -->
+  <div class="card">
+    <h2>Job Information</h2>
+    <div class="info-grid">
+      <div>
+        <label>Customer Name</label>
+        <input type="text" id="customer" placeholder="John Smith" />
+      </div>
+      <div>
+        <label>Date</label>
+        <input type="date" id="date" />
+      </div>
+      <div>
+        <label>Job Address</label>
+        <input type="text" id="address" placeholder="123 Main St" />
+      </div>
+      <div>
+        <label>Phone / Email</label>
+        <input type="text" id="contact" placeholder="(555) 000-0000" />
+      </div>
+      <div class="full">
+        <label>Job Description</label>
+        <input type="text" id="job-desc" placeholder="e.g. Kitchen remodel — demo, framing, drywall, finish" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Line Items -->
+  <div class="card">
+    <h2>Line Items</h2>
+
+    <div class="line-items-header">
+      <span>Description</span>
+      <span>Qty</span>
+      <span>Unit Price</span>
+      <span>Subtotal</span>
+      <span></span>
+    </div>
+
+    <div id="line-items"></div>
+
+    <button class="btn-add no-print" onclick="addLine()">+ Add Line Item</button>
+
+    <div class="totals">
+      <div class="totals-row">
+        <span class="label">Subtotal</span>
+        <span class="value" id="subtotal-display">$0.00</span>
+      </div>
+      <div class="tax-row no-print">
+        <label for="tax-rate">Tax Rate (%)</label>
+        <input type="number" id="tax-rate" value="0" min="0" max="100" step="0.1" oninput="recalc()" />
+      </div>
+      <div class="totals-row">
+        <span class="label">Tax</span>
+        <span class="value" id="tax-display">$0.00</span>
+      </div>
+      <div class="totals-row grand">
+        <span class="label">TOTAL</span>
+        <span class="value" id="total-display">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <h2>Notes / Terms</h2>
+    <textarea id="notes" placeholder="e.g. 50% deposit required. Work to begin within 2 weeks of signed agreement. Valid for 30 days."></textarea>
+  </div>
+
+  <!-- New Estimate -->
+  <button class="btn-new no-print" onclick="confirmNew()">Start New Estimate</button>
+
+</main>
+
+<script>
+  let lineCount = 0;
+
+  function fmt(n) {
+    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function addLine(desc = '', qty = '', price = '') {
+    lineCount++;
+    const id = lineCount;
+    const container = document.getElementById('line-items');
+
+    const row = document.createElement('div');
+    row.className = 'line-item';
+    row.id = 'row-' + id;
+    row.innerHTML = `
+      <input type="text"   class="desc"  placeholder="e.g. Framing labor"  value="${esc(desc)}" oninput="recalc()" />
+      <input type="number" class="qty"   placeholder="1"   min="0" step="any" value="${esc(qty)}"   oninput="recalc()" />
+      <input type="number" class="price" placeholder="0.00" min="0" step="any" value="${esc(price)}" oninput="recalc()" />
+      <span  class="subtotal">—</span>
+      <button class="btn-remove no-print" onclick="removeLine(${id})" aria-label="Remove">✕</button>
+    `;
+    container.appendChild(row);
+    recalc();
+    // Focus description field on new row
+    row.querySelector('.desc').focus();
+  }
+
+  function esc(s) {
+    return String(s).replace(/"/g, '&quot;');
+  }
+
+  function removeLine(id) {
+    const row = document.getElementById('row-' + id);
+    if (row) row.remove();
+    recalc();
+  }
+
+  function recalc() {
+    const rows = document.querySelectorAll('.line-item');
+    let subtotal = 0;
+    rows.forEach(row => {
+      const qty   = parseFloat(row.querySelector('.qty').value)   || 0;
+      const price = parseFloat(row.querySelector('.price').value) || 0;
+      const sub   = qty * price;
+      subtotal += sub;
+      row.querySelector('.subtotal').textContent = sub > 0 ? fmt(sub) : '—';
+    });
+    const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
+    const tax     = subtotal * (taxRate / 100);
+    const total   = subtotal + tax;
+
+    document.getElementById('subtotal-display').textContent = fmt(subtotal);
+    document.getElementById('tax-display').textContent      = fmt(tax);
+    document.getElementById('total-display').textContent    = fmt(total);
+  }
+
+  function confirmNew() {
+    if (confirm('Start a new estimate? This will clear the current one.')) {
+      // Clear fields
+      ['customer','date','address','contact','job-desc','notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('tax-rate').value = '0';
+      document.getElementById('line-items').innerHTML = '';
+      lineCount = 0;
+      recalc();
+      // Set today's date
+      document.getElementById('date').value = new Date().toISOString().split('T')[0];
+      addLine();
+    }
+  }
+
+  // Init
+  document.getElementById('date').value = new Date().toISOString().split('T')[0];
+  addLine();
+</script>
+
+</body>
+</html>
