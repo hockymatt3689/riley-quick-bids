@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Riley Manpower Tracker</title>
+  <style>
+    :root {
+      --blue: #1a6fc4;
+      --blue-dark: #145a9e;
+      --green: #2a9d5c;
+      --orange: #e8870e;
+      --red: #d64045;
+      --gray-bg: #f4f6f9;
+      --gray-border: #d0d7e2;
+      --text: #1e2330;
+      --text-light: #6b7280;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--gray-bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      color: white;
+      padding: 18px 24px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.3px; }
+    header p  { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .btn-header {
+      background: white;
+      color: var(--blue);
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-header:active { opacity: 0.8; }
+    .btn-header.secondary {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      box-shadow: none;
+    }
+    .btn-header.secondary:active { background: rgba(255,255,255,0.25); }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--blue-dark);
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    nav a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    nav a:hover { color: white; }
+    nav a.active { color: white; border-bottom-color: white; }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-light);
+      margin-bottom: 14px;
+    }
+
+    /* ── Grid for job info ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .info-grid .full { grid-column: 1 / -1; }
+    .info-grid .third { grid-template-columns: 1fr 1fr 1fr; display: grid; gap: 12px; grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: white;
+      -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+    select { cursor: pointer; }
+
+    /* ── Crew table ── */
+    .crew-header {
+      display: grid;
+      grid-template-columns: 1fr 140px 80px 90px 90px 44px;
+      gap: 8px;
+      padding: 0 0 6px;
+      border-bottom: 2px solid var(--gray-border);
+      margin-bottom: 8px;
+    }
+    .crew-header span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+    }
+    .crew-header span:nth-child(n+3) { text-align: right; }
+
+    #crew-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .crew-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 80px 90px 90px 44px;
+      gap: 8px;
+      align-items: center;
+    }
+    .crew-row input, .crew-row select { margin: 0; }
+    .crew-row input[type="number"] { text-align: right; }
+    .crew-row .cost-display {
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding-right: 4px;
+    }
+
+    .btn-remove {
+      background: none;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      color: var(--red);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .btn-remove:active { background: #fdecea; }
+
+    .btn-add {
+      margin-top: 12px;
+      background: none;
+      border: 2px dashed var(--blue);
+      color: var(--blue);
+      border-radius: var(--radius);
+      padding: 12px;
+      width: 100%;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-add:active { background: #eaf2fb; }
+
+    /* ── Summary stats ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--gray-bg);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-box .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .stat-box .stat-value.green { color: var(--green); }
+    .stat-box .stat-value.orange { color: var(--orange); }
+    .stat-box .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    /* ── Trade breakdown ── */
+    .trade-breakdown { margin-top: 16px; }
+    .trade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--gray-border);
+    }
+    .trade-row:last-child { border-bottom: none; }
+    .trade-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .trade-detail {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    .trade-stats {
+      text-align: right;
+    }
+    .trade-stats .hours {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .trade-stats .cost {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    /* ── Trade bar chart ── */
+    .trade-bar-container { margin-top: 16px; }
+    .trade-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .trade-bar-label {
+      min-width: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: right;
+    }
+    .trade-bar-track {
+      flex: 1;
+      background: var(--gray-bg);
+      border-radius: 6px;
+      height: 24px;
+      overflow: hidden;
+    }
+    .trade-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: var(--blue);
+      transition: width 0.3s ease;
+      min-width: 2px;
+    }
+    .trade-bar-value {
+      min-width: 60px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ── Totals ── */
+    .totals {
+      margin-top: 4px;
+      border-top: 2px solid var(--gray-border);
+      padding-top: 14px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+    .totals-row .label { font-size: 0.9rem; color: var(--text-light); min-width: 140px; text-align: right; }
+    .totals-row .value { font-size: 0.95rem; min-width: 100px; text-align: right; }
+    .totals-row.grand .label { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .totals-row.grand .value { font-size: 1.25rem; font-weight: 700; color: var(--green); }
+
+    /* ── Button actions ── */
+    .btn-new {
+      display: block;
+      width: 100%;
+      background: var(--gray-bg);
+      border: 2px solid var(--gray-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-new:active { background: #e8ecf2; }
+
+    /* ── Week navigation ── */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .week-nav button {
+      background: white;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--blue);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .week-nav button:active { background: var(--gray-bg); }
+    .week-nav .week-label {
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 180px;
+      text-align: center;
+    }
+
+    /* ── Daily log table ── */
+    .daily-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .daily-table th {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      padding: 8px 6px;
+      border-bottom: 2px solid var(--gray-border);
+      text-align: center;
+    }
+    .daily-table th:first-child { text-align: left; }
+    .daily-table td {
+      padding: 6px;
+      border-bottom: 1px solid var(--gray-border);
+      text-align: center;
+    }
+    .daily-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+    .daily-table td input[type="number"] {
+      width: 60px;
+      text-align: center;
+      padding: 6px 4px;
+      font-size: 0.9rem;
+    }
+    .daily-table tr.totals-footer td {
+      font-weight: 700;
+      border-top: 2px solid var(--gray-border);
+      border-bottom: none;
+      background: var(--gray-bg);
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--gray-border);
+    }
+    .tab {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Print styles ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: white; }
+      header { -webkit-print-color-adjust: exact; }
+      nav, .btn-header, .btn-add, .btn-remove, .btn-new, .no-print, .week-nav button, .tabs { display: none !important; }
+      .tab-content { display: block !important; }
+      main { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+      input, textarea, select { border: none; padding: 0; font-size: inherit; background: transparent; }
+      input[type="number"] { text-align: right; }
+      .crew-row input, .crew-row select { border: none; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .info-grid .full { grid-column: 1; }
+      .info-grid .third { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .crew-header, .crew-row {
+        grid-template-columns: 1fr 100px 60px 70px 70px 36px;
+        gap: 6px;
+      }
+      .daily-table td input[type="number"] { width: 48px; }
+    }
+
+    @media (max-width: 480px) {
+      .crew-header, .crew-row {
+        grid-template-columns: 1fr 80px 50px 60px 60px 32px;
+        gap: 4px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Riley Manpower</h1>
+    <p>Crew & Labor Tracking</p>
+  </div>
+  <div class="header-actions">
+    <a href="index.html" class="btn-header secondary">Quick Bids</a>
+    <button class="btn-header" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Job Info -->
+  <div class="card">
+    <h2>Project Information</h2>
+    <div class="info-grid">
+      <div>
+        <label>Project Name</label>
+        <input type="text" id="project-name" placeholder="e.g. Smith Residence Remodel" />
+      </div>
+      <div>
+        <label>Project Number</label>
+        <input type="text" id="project-number" placeholder="e.g. RCC-2026-042" />
+      </div>
+      <div>
+        <label>Job Address</label>
+        <input type="text" id="job-address" placeholder="123 Main St, Anytown" />
+      </div>
+      <div>
+        <label>Superintendent</label>
+        <input type="text" id="superintendent" placeholder="Foreman name" />
+      </div>
+      <div>
+        <label>Week Starting</label>
+        <input type="date" id="week-start" />
+      </div>
+      <div>
+        <label>Weather / Conditions</label>
+        <input type="text" id="conditions" placeholder="e.g. Clear, 75°F" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs no-print">
+    <button class="tab active" onclick="switchTab('crew')">Crew Roster</button>
+    <button class="tab" onclick="switchTab('weekly')">Weekly Hours</button>
+    <button class="tab" onclick="switchTab('summary')">Summary</button>
+  </div>
+
+  <!-- TAB: Crew Roster -->
+  <div id="tab-crew" class="tab-content active">
+    <div class="card">
+      <h2>Crew Roster</h2>
+
+      <div class="crew-header">
+        <span>Worker Name</span>
+        <span>Trade</span>
+        <span>Hours</span>
+        <span>Rate/Hr</span>
+        <span>Cost</span>
+        <span></span>
+      </div>
+
+      <div id="crew-rows"></div>
+
+      <button class="btn-add no-print" onclick="addCrewMember()">+ Add Crew Member</button>
+
+      <div class="totals">
+        <div class="totals-row">
+          <span class="label">Total Workers</span>
+          <span class="value" id="total-workers">0</span>
+        </div>
+        <div class="totals-row">
+          <span class="label">Total Man-Hours</span>
+          <span class="value" id="total-hours">0</span>
+        </div>
+        <div class="totals-row grand">
+          <span class="label">TOTAL LABOR COST</span>
+          <span class="value" id="total-cost">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Weekly Hours -->
+  <div id="tab-weekly" class="tab-content">
+    <div class="card">
+      <h2>Daily Hours Log</h2>
+      <div style="overflow-x: auto;">
+        <table class="daily-table" id="daily-table">
+          <thead>
+            <tr>
+              <th>Worker</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thu</th>
+              <th>Fri</th>
+              <th>Sat</th>
+              <th>Sun</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="daily-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Summary -->
+  <div id="tab-summary" class="tab-content">
+    <!-- Stats -->
+    <div class="card">
+      <h2>Manpower Summary</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-headcount">0</div>
+          <div class="stat-label">Headcount</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-manhours">0</div>
+          <div class="stat-label">Man-Hours</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value orange" id="stat-avg-hours">0</div>
+          <div class="stat-label">Avg Hrs/Worker</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value green" id="stat-total-cost">$0</div>
+          <div class="stat-label">Labor Cost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trade Breakdown -->
+    <div class="card">
+      <h2>Breakdown by Trade</h2>
+      <div id="trade-bars" class="trade-bar-container"></div>
+      <div id="trade-breakdown" class="trade-breakdown"></div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <h2>Daily Notes / Issues</h2>
+    <textarea id="notes" placeholder="e.g. Rain delay 2 hours AM. Concrete pour scheduled for Thursday. Need 2 additional framers next week."></textarea>
+  </div>
+
+  <!-- New Report -->
+  <button class="btn-new no-print" onclick="confirmNew()">Start New Report</button>
+
+</main>
+
+<script>
+  const TRADES = [
+    'Laborer', 'Carpenter', 'Framer', 'Electrician', 'Plumber',
+    'HVAC', 'Painter', 'Roofer', 'Mason', 'Drywaller',
+    'Tile Setter', 'Concrete', 'Iron Worker', 'Operator', 'Foreman', 'Other'
+  ];
+
+  const DEFAULT_RATES = {
+    'Laborer': 22, 'Carpenter': 35, 'Framer': 32, 'Electrician': 45,
+    'Plumber': 45, 'HVAC': 42, 'Painter': 28, 'Roofer': 30,
+    'Mason': 38, 'Drywaller': 30, 'Tile Setter': 35, 'Concrete': 32,
+    'Iron Worker': 40, 'Operator': 38, 'Foreman': 40, 'Other': 25
+  };
+
+  let crewCount = 0;
+
+  function fmt(n) {
+    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function esc(s) {
+    return String(s).replace(/"/g, '&quot;');
+  }
+
+  // ── Tab switching ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+      if (t.textContent.toLowerCase().includes(tab === 'crew' ? 'crew' : tab === 'weekly' ? 'weekly' : 'summary')) {
+        t.classList.add('active');
+      }
+    });
+    if (tab === 'weekly') buildDailyTable();
+    if (tab === 'summary') updateSummary();
+  }
+
+  // ── Crew management ──
+  function addCrewMember(name = '', trade = 'Laborer', hours = '8', rate = '') {
+    crewCount++;
+    const id = crewCount;
+    const container = document.getElementById('crew-rows');
+    const defaultRate = rate || DEFAULT_RATES[trade] || 25;
+
+    const row = document.createElement('div');
+    row.className = 'crew-row';
+    row.id = 'crew-' + id;
+    row.dataset.id = id;
+
+    let tradeOptions = TRADES.map(t =>
+      `<option value="${t}" ${t === trade ? 'selected' : ''}>${t}</option>`
+    ).join('');
+
+    row.innerHTML = `
+      <input type="text"   class="crew-name"  placeholder="Worker name" value="${esc(name)}" oninput="recalcCrew()" />
+      <select class="crew-trade" onchange="onTradeChange(${id})">${tradeOptions}</select>
+      <input type="number" class="crew-hours" placeholder="8" min="0" step="0.5" value="${esc(hours)}" oninput="recalcCrew()" />
+      <input type="number" class="crew-rate"  placeholder="0" min="0" step="0.5" value="${defaultRate}" oninput="recalcCrew()" />
+      <span class="cost-display">—</span>
+      <button class="btn-remove no-print" onclick="removeCrewMember(${id})" aria-label="Remove">✕</button>
+    `;
+    container.appendChild(row);
+    recalcCrew();
+    row.querySelector('.crew-name').focus();
+  }
+
+  function onTradeChange(id) {
+    const row = document.getElementById('crew-' + id);
+    if (!row) return;
+    const trade = row.querySelector('.crew-trade').value;
+    const rateInput = row.querySelector('.crew-rate');
+    if (!rateInput.value || rateInput.dataset.autoSet === 'true') {
+      rateInput.value = DEFAULT_RATES[trade] || 25;
+      rateInput.dataset.autoSet = 'true';
+    }
+    recalcCrew();
+  }
+
+  function removeCrewMember(id) {
+    const row = document.getElementById('crew-' + id);
+    if (row) row.remove();
+    recalcCrew();
+  }
+
+  function recalcCrew() {
+    const rows = document.querySelectorAll('.crew-row');
+    let totalWorkers = 0;
+    let totalHours = 0;
+    let totalCost = 0;
+
+    rows.forEach(row => {
+      const name = row.querySelector('.crew-name').value.trim();
+      const hours = parseFloat(row.querySelector('.crew-hours').value) || 0;
+      const rate = parseFloat(row.querySelector('.crew-rate').value) || 0;
+      const cost = hours * rate;
+
+      if (name) totalWorkers++;
+      totalHours += hours;
+      totalCost += cost;
+
+      row.querySelector('.cost-display').textContent = cost > 0 ? fmt(cost) : '—';
+    });
+
+    document.getElementById('total-workers').textContent = totalWorkers;
+    document.getElementById('total-hours').textContent = totalHours.toFixed(1);
+    document.getElementById('total-cost').textContent = fmt(totalCost);
+  }
+
+  // ── Weekly hours table ──
+  function buildDailyTable() {
+    const tbody = document.getElementById('daily-body');
+    const rows = document.querySelectorAll('.crew-row');
+    let html = '';
+
+    rows.forEach(row => {
+      const name = row.querySelector('.crew-name').value.trim() || 'Unnamed';
+      const id = row.dataset.id;
+      html += `<tr data-worker="${id}">`;
+      html += `<td>${esc(name)}</td>`;
+      for (let d = 0; d < 7; d++) {
+        const key = `daily-${id}-${d}`;
+        const saved = localStorage.getItem(key) || '';
+        html += `<td><input type="number" min="0" max="24" step="0.5" value="${saved}"
+                  onchange="saveDailyHour('${key}', this.value); calcDailyTotals()" /></td>`;
+      }
+      html += `<td class="worker-weekly-total" style="font-weight:700;">0</td>`;
+      html += `</tr>`;
+    });
+
+    // Totals row
+    html += `<tr class="totals-footer">`;
+    html += `<td>TOTAL</td>`;
+    for (let d = 0; d < 7; d++) {
+      html += `<td class="day-total" id="day-total-${d}">0</td>`;
+    }
+    html += `<td id="week-grand-total">0</td>`;
+    html += `</tr>`;
+
+    tbody.innerHTML = html;
+    calcDailyTotals();
+  }
+
+  function saveDailyHour(key, val) {
+    if (val) localStorage.setItem(key, val);
+    else localStorage.removeItem(key);
+  }
+
+  function calcDailyTotals() {
+    const workerRows = document.querySelectorAll('#daily-body tr:not(.totals-footer)');
+    const dayTotals = [0, 0, 0, 0, 0, 0, 0];
+    let grandTotal = 0;
+
+    workerRows.forEach(tr => {
+      const inputs = tr.querySelectorAll('input[type="number"]');
+      let rowTotal = 0;
+      inputs.forEach((inp, i) => {
+        const val = parseFloat(inp.value) || 0;
+        dayTotals[i] += val;
+        rowTotal += val;
+      });
+      grandTotal += rowTotal;
+      const totalCell = tr.querySelector('.worker-weekly-total');
+      if (totalCell) totalCell.textContent = rowTotal > 0 ? rowTotal.toFixed(1) : '0';
+    });
+
+    for (let d = 0; d < 7; d++) {
+      const el = document.getElementById('day-total-' + d);
+      if (el) el.textContent = dayTotals[d] > 0 ? dayTotals[d].toFixed(1) : '0';
+    }
+    const gt = document.getElementById('week-grand-total');
+    if (gt) gt.textContent = grandTotal > 0 ? grandTotal.toFixed(1) : '0';
+  }
+
+  // ── Summary ──
+  function updateSummary() {
+    const rows = document.querySelectorAll('.crew-row');
+    const tradeData = {};
+    let totalWorkers = 0;
+    let totalHours = 0;
+    let totalCost = 0;
+
+    rows.forEach(row => {
+      const name = row.querySelector('.crew-name').value.trim();
+      const trade = row.querySelector('.crew-trade').value;
+      const hours = parseFloat(row.querySelector('.crew-hours').value) || 0;
+      const rate = parseFloat(row.querySelector('.crew-rate').value) || 0;
+      const cost = hours * rate;
+
+      if (name) totalWorkers++;
+      totalHours += hours;
+      totalCost += cost;
+
+      if (!tradeData[trade]) tradeData[trade] = { count: 0, hours: 0, cost: 0 };
+      if (name) {
+        tradeData[trade].count++;
+        tradeData[trade].hours += hours;
+        tradeData[trade].cost += cost;
+      }
+    });
+
+    // Stats
+    document.getElementById('stat-headcount').textContent = totalWorkers;
+    document.getElementById('stat-manhours').textContent = totalHours.toFixed(1);
+    document.getElementById('stat-avg-hours').textContent = totalWorkers > 0 ? (totalHours / totalWorkers).toFixed(1) : '0';
+    document.getElementById('stat-total-cost').textContent = fmt(totalCost);
+
+    // Bar chart
+    const maxHours = Math.max(...Object.values(tradeData).map(d => d.hours), 1);
+    let barsHtml = '';
+    const barColors = ['#1a6fc4', '#2a9d5c', '#e8870e', '#d64045', '#7c3aed', '#0891b2', '#ca8a04', '#be185d'];
+    let colorIdx = 0;
+
+    const sortedTrades = Object.entries(tradeData)
+      .filter(([, d]) => d.count > 0)
+      .sort((a, b) => b[1].hours - a[1].hours);
+
+    sortedTrades.forEach(([trade, data]) => {
+      const pct = (data.hours / maxHours) * 100;
+      const color = barColors[colorIdx % barColors.length];
+      barsHtml += `
+        <div class="trade-bar-row">
+          <span class="trade-bar-label">${trade}</span>
+          <div class="trade-bar-track">
+            <div class="trade-bar-fill" style="width:${pct}%; background:${color}"></div>
+          </div>
+          <span class="trade-bar-value">${data.hours.toFixed(1)} hrs</span>
+        </div>`;
+      colorIdx++;
+    });
+    document.getElementById('trade-bars').innerHTML = barsHtml;
+
+    // Detailed breakdown
+    let breakdownHtml = '';
+    sortedTrades.forEach(([trade, data]) => {
+      breakdownHtml += `
+        <div class="trade-row">
+          <div>
+            <div class="trade-name">${trade}</div>
+            <div class="trade-detail">${data.count} worker${data.count !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="trade-stats">
+            <div class="hours">${data.hours.toFixed(1)} hrs</div>
+            <div class="cost">${fmt(data.cost)}</div>
+          </div>
+        </div>`;
+    });
+    document.getElementById('trade-breakdown').innerHTML = breakdownHtml || '<p style="color:var(--text-light);font-size:0.9rem;">Add crew members to see breakdown</p>';
+  }
+
+  // ── New report ──
+  function confirmNew() {
+    if (confirm('Start a new manpower report? This will clear all current data.')) {
+      ['project-name','project-number','job-address','superintendent','conditions','notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('crew-rows').innerHTML = '';
+      crewCount = 0;
+
+      // Clear daily hours from localStorage
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('daily-')) localStorage.removeItem(key);
+      });
+
+      setWeekStart();
+      recalcCrew();
+      addCrewMember();
+      addCrewMember();
+      addCrewMember();
+    }
+  }
+
+  // ── Init ──
+  function setWeekStart() {
+    const today = new Date();
+    const day = today.getDay();
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1); // Monday
+    const monday = new Date(today.setDate(diff));
+    document.getElementById('week-start').value = monday.toISOString().split('T')[0];
+  }
+
+  setWeekStart();
+  addCrewMember();
+  addCrewMember();
+  addCrewMember();
+
+  // Mark initial rates as auto-set
+  document.querySelectorAll('.crew-rate').forEach(el => el.dataset.autoSet = 'true');
+</script>
+
+</body>
+</html>
