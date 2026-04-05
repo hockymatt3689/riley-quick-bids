@@ -1,433 +1,693 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Riley Quick Bids</title>
-  <style>
-    :root {
-      --blue: #1a6fc4;
-      --blue-dark: #145a9e;
-      --green: #2a9d5c;
-      --red: #d64045;
-      --gray-bg: #f4f6f9;
-      --gray-border: #d0d7e2;
-      --text: #1e2330;
-      --text-light: #6b7280;
-      --radius: 10px;
-      --shadow: 0 2px 8px rgba(0,0,0,0.10);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--gray-bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* ── Header ── */
-    header {
-      background: var(--blue);
-      color: white;
-      padding: 18px 24px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.3px; }
-    header p  { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
-
-    .btn-print {
-      background: white;
-      color: var(--blue);
-      border: none;
-      border-radius: var(--radius);
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: var(--shadow);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-print:active { opacity: 0.8; }
-
-    /* ── Main layout ── */
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 20px 16px 60px;
-    }
-
-    /* ── Card ── */
-    .card {
-      background: white;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .card h2 {
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-light);
-      margin-bottom: 14px;
-    }
-
-    /* ── Grid for job info ── */
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .info-grid .full { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-light);
-      margin-bottom: 4px;
-    }
-    input, textarea {
-      width: 100%;
-      border: 1.5px solid var(--gray-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 1rem;
-      font-family: inherit;
-      color: var(--text);
-      background: white;
-      -webkit-appearance: none;
-      transition: border-color 0.15s;
-    }
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--blue);
-    }
-    textarea { resize: vertical; min-height: 72px; }
-
-    /* ── Line items table ── */
-    .line-items-header {
-      display: grid;
-      grid-template-columns: 1fr 80px 100px 100px 44px;
-      gap: 8px;
-      padding: 0 0 6px;
-      border-bottom: 2px solid var(--gray-border);
-      margin-bottom: 8px;
-    }
-    .line-items-header span {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-light);
-    }
-    .line-items-header span:nth-child(n+2) { text-align: right; }
-
-    #line-items { display: flex; flex-direction: column; gap: 8px; }
-
-    .line-item {
-      display: grid;
-      grid-template-columns: 1fr 80px 100px 100px 44px;
-      gap: 8px;
-      align-items: center;
-    }
-    .line-item input { margin: 0; }
-    .line-item input[type="number"] { text-align: right; }
-    .line-item .subtotal {
-      text-align: right;
-      font-weight: 600;
-      font-size: 0.95rem;
-      padding-right: 4px;
-    }
-    .btn-remove {
-      background: none;
-      border: 1.5px solid var(--gray-border);
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
-      font-size: 1.1rem;
-      color: var(--red);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      -webkit-tap-highlight-color: transparent;
-      flex-shrink: 0;
-    }
-    .btn-remove:active { background: #fdecea; }
-
-    .btn-add {
-      margin-top: 12px;
-      background: none;
-      border: 2px dashed var(--blue);
-      color: var(--blue);
-      border-radius: var(--radius);
-      padding: 12px;
-      width: 100%;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-add:active { background: #eaf2fb; }
-
-    /* ── Totals ── */
-    .totals {
-      margin-top: 4px;
-      border-top: 2px solid var(--gray-border);
-      padding-top: 14px;
-    }
-    .totals-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 16px;
-      padding: 4px 0;
-    }
-    .totals-row .label { font-size: 0.9rem; color: var(--text-light); min-width: 140px; text-align: right; }
-    .totals-row .value { font-size: 0.95rem; min-width: 100px; text-align: right; }
-    .totals-row.grand .label { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .totals-row.grand .value { font-size: 1.25rem; font-weight: 700; color: var(--green); }
-
-    .tax-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 0;
-    }
-    .tax-row label { margin: 0; font-size: 0.9rem; color: var(--text-light); min-width: 140px; text-align: right; }
-    .tax-row input {
-      width: 80px;
-      text-align: right;
-      padding: 7px 10px;
-    }
-
-    /* ── Notes ── */
-    /* ── New estimate button ── */
-    .btn-new {
-      display: block;
-      width: 100%;
-      background: var(--gray-bg);
-      border: 2px solid var(--gray-border);
-      border-radius: var(--radius);
-      padding: 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-light);
-      cursor: pointer;
-      text-align: center;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-new:active { background: #e8ecf2; }
-
-    /* ── Print styles ── */
-    @media print {
-      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-
-      body { background: white; }
-      header { -webkit-print-color-adjust: exact; }
-
-      .btn-print, .btn-add, .btn-remove, .btn-new, .no-print { display: none !important; }
-
-      main { padding: 0; max-width: 100%; }
-      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
-
-      input, textarea {
-        border: none;
-        padding: 0;
-        font-size: inherit;
-        background: transparent;
-      }
-      input[type="number"] { text-align: right; }
-
-      .line-item input { border: none; }
-    }
-
-    /* ── Responsive: single column on small phones ── */
-    @media (max-width: 520px) {
-      .info-grid { grid-template-columns: 1fr; }
-      .info-grid .full { grid-column: 1; }
-
-      .line-items-header,
-      .line-item {
-        grid-template-columns: 1fr 60px 80px 80px 36px;
-        gap: 6px;
-      }
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>Riley Quick Bids</title>
+<style>
+:root{--blue:#1a6fc4;--blue-dark:#145a9e;--navy:#1a3a5c;--green:#2a9d5c;--red:#d64045;--gray-bg:#f4f6f9;--gray-border:#d0d7e2;--text:#1e2330;--text-light:#6b7280;--radius:10px;--shadow:0 2px 8px rgba(0,0,0,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--gray-bg);color:var(--text);min-height:100vh}
+/* Header */
+header{background:var(--blue);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:200}
+header h1{font-size:1.3rem;font-weight:700}
+header p{font-size:.75rem;opacity:.8;margin-top:1px}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 14px;font-size:.88rem;font-weight:600;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.hbtn.white{background:#fff;color:var(--blue);border-color:#fff}
+.hbtn:active{opacity:.75}
+/* Main */
+main{max-width:920px;margin:0 auto;padding:18px 14px 80px}
+/* Card */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-light);margin-bottom:12px}
+/* Labels & Inputs */
+label{display:block;font-size:.78rem;font-weight:600;color:var(--text-light);margin-bottom:3px}
+input,textarea,select{width:100%;border:1.5px solid var(--gray-border);border-radius:8px;padding:9px 11px;font-size:.97rem;font-family:inherit;color:var(--text);background:#fff;-webkit-appearance:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical;min-height:68px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+/* Info grid */
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.ig .full{grid-column:1/-1}
+/* Settings */
+.stog{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.sbody{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:14px}
+.sbody.hidden{display:none}
+/* Division */
+.division{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.div-hdr{background:var(--navy);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px}
+.div-arr{background:none;border:none;color:rgba(255,255,255,.7);font-size:.85rem;cursor:pointer;padding:3px 5px;transition:transform .2s;flex-shrink:0;line-height:1}
+.div-arr.col{transform:rotate(-90deg)}
+.div-name{background:transparent;border:none;color:#fff;font-size:.97rem;font-weight:700;padding:0;flex:1;min-width:0}
+.div-name::placeholder{color:rgba(255,255,255,.35)}
+.div-name:focus{outline:none;border-bottom:1px solid rgba(255,255,255,.4)}
+.div-tot{font-size:.9rem;font-weight:700;color:rgba(255,255,255,.9);white-space:nowrap}
+.bxi{background:none;border:none;color:rgba(255,255,255,.5);font-size:.95rem;cursor:pointer;padding:3px 6px;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.bxi:active{color:#fff}
+.div-body{padding:11px}
+.div-body.hidden{display:none}
+/* Scope */
+.scope{background:#f8fafc;border:1.5px solid #dde6f0;border-radius:8px;margin-bottom:9px;overflow:hidden}
+.scope-hdr{background:#edf3fb;padding:8px 12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #dde6f0}
+.sc-arr{background:none;border:none;color:var(--blue);font-size:.78rem;cursor:pointer;padding:2px 4px;transition:transform .2s;flex-shrink:0}
+.sc-arr.col{transform:rotate(-90deg)}
+.sc-name{background:transparent;border:none;color:var(--text);font-size:.88rem;font-weight:600;padding:0;flex:1;min-width:0}
+.sc-name:focus{outline:none}
+.sc-tot{font-size:.88rem;font-weight:600;color:var(--blue);white-space:nowrap}
+.bxd{background:none;border:none;color:var(--red);font-size:.85rem;cursor:pointer;padding:3px 5px;opacity:.55;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.bxd:active{opacity:1}
+.scope-body{padding:9px 11px}
+.scope-body.hidden{display:none}
+/* Cost item table */
+.ci-hdr{display:grid;grid-template-columns:1fr 88px 68px 82px 66px;gap:5px;padding:0 3px 5px;border-bottom:1px solid var(--gray-border);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text-light)}
+.ci-hdr span:not(:first-child){text-align:right}
+.ci-row{display:grid;grid-template-columns:1fr 88px 68px 82px 66px;gap:5px;align-items:center;padding:7px 3px;border-bottom:1px solid #f0f3f8;font-size:.86rem}
+.ci-row:last-child{border-bottom:none}
+.ci-n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-q{text-align:right;color:var(--text-light);font-size:.8rem}
+.ci-h{text-align:right;color:var(--text-light);font-size:.8rem}
+.ci-t{text-align:right;font-weight:600}
+.ci-a{display:flex;justify-content:flex-end;gap:3px}
+.bism{background:none;border:1px solid var(--gray-border);border-radius:6px;width:28px;height:28px;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;color:var(--text-light)}
+.bism:active{background:var(--gray-bg)}
+.bism.d:active{color:var(--red)}
+/* Add buttons */
+.add-row{display:flex;gap:7px;margin-top:7px}
+.badd{flex:1;background:none;border:1.5px dashed var(--blue);color:var(--blue);border-radius:8px;padding:8px 10px;font-size:.82rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.badd:active{background:#eaf2fb}
+.badd-sc{width:100%;background:none;border:1.5px dashed #a0b4cc;color:#5580a0;border-radius:8px;padding:7px;font-size:.82rem;font-weight:600;cursor:pointer;margin-top:7px}
+.badd-div{display:block;width:100%;background:none;border:2px dashed var(--blue);color:var(--blue);border-radius:var(--radius);padding:13px;font-size:.93rem;font-weight:700;cursor:pointer;margin-bottom:14px;-webkit-tap-highlight-color:transparent}
+.badd-div:active{background:#eaf2fb}
+/* Summary */
+.sum-grid{display:grid;grid-template-columns:1fr auto;gap:3px 18px;align-items:baseline}
+.sum-lbl{font-size:.88rem;color:var(--text-light);padding:2px 0}
+.sum-lbl.ind{padding-left:14px;font-size:.83rem}
+.sum-val{text-align:right;font-size:.88rem;font-weight:500;padding:2px 0}
+.sum-div{grid-column:1/-1;height:1px;background:var(--gray-border);margin:7px 0}
+.sum-total-lbl{font-size:1rem;font-weight:700}
+.sum-total-val{font-size:1.28rem;font-weight:700;color:var(--green);text-align:right}
+/* New estimate */
+.btn-new{display:block;width:100%;background:var(--gray-bg);border:2px solid var(--gray-border);border-radius:var(--radius);padding:13px;font-size:.93rem;font-weight:600;color:var(--text-light);cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+/* Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:500;display:flex;align-items:flex-end;justify-content:center}
+.overlay.ctr{align-items:center;padding:16px}
+.overlay.hidden{display:none}
+.modal{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:580px;max-height:93vh;overflow-y:auto;box-shadow:0 -4px 32px rgba(0,0,0,.22)}
+.overlay.ctr .modal{border-radius:14px;max-width:680px}
+.m-hdr{padding:15px 18px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-border);position:sticky;top:0;background:#fff;z-index:1}
+.m-hdr h3{font-size:1.05rem;font-weight:700}
+.m-close{background:var(--gray-bg);border:none;border-radius:50%;width:28px;height:28px;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.m-body{padding:18px}
+.m-foot{padding:13px 18px;border-top:1px solid var(--gray-border);display:flex;gap:9px;position:sticky;bottom:0;background:#fff}
+/* Buttons */
+.bp{flex:1;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:13px;font-size:.97rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bp:active{background:var(--blue-dark)}
+.bs{flex:1;background:var(--gray-bg);color:var(--text);border:1.5px solid var(--gray-border);border-radius:10px;padding:13px;font-size:.97rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Form helpers */
+.fr{margin-bottom:13px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:13px}
+.sec-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-light);margin-bottom:9px;margin-top:15px;padding-top:13px;border-top:1px solid var(--gray-border)}
+/* Toggle */
+.tog-grp{display:flex;background:var(--gray-bg);border-radius:8px;padding:3px;margin-bottom:11px}
+.tog-btn{flex:1;background:none;border:none;border-radius:6px;padding:8px;font-size:.83rem;font-weight:600;color:var(--text-light);cursor:pointer;transition:all .15s}
+.tog-btn.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.11)}
+/* Preview */
+.prev-box{background:var(--gray-bg);border-radius:8px;padding:11px 13px;margin-top:13px}
+.prev-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.prev-chip{background:#fff;border:1px solid var(--gray-border);border-radius:6px;padding:3px 7px;font-size:.76rem}
+.prev-chip b{color:var(--text-light);margin-right:2px}
+.prev-tot{text-align:right;font-size:.98rem;font-weight:700}
+/* Library */
+.lib-search{padding:11px 18px;border-bottom:1px solid var(--gray-border)}
+.lib-divs{display:flex;gap:5px;padding:9px 18px;overflow-x:auto;border-bottom:1px solid var(--gray-border);-webkit-overflow-scrolling:touch}
+.lib-divs::-webkit-scrollbar{display:none}
+.lib-chip{background:var(--gray-bg);border:1.5px solid transparent;border-radius:20px;padding:4px 11px;font-size:.8rem;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--text-light);flex-shrink:0}
+.lib-chip.on{background:#ddeeff;border-color:var(--blue);color:var(--blue)}
+.lib-list{max-height:52vh;overflow-y:auto}
+.lib-item{display:flex;align-items:center;gap:8px;padding:9px 18px;border-bottom:1px solid #f0f3f8}
+.lib-item:last-child{border-bottom:none}
+.lib-item-info{flex:1;min-width:0}
+.lib-item-name{font-size:.88rem;font-weight:600}
+.lib-item-meta{font-size:.73rem;color:var(--text-light);margin-top:1px}
+.bla{background:var(--blue);color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:.8rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.ble{background:none;border:1px solid var(--gray-border);border-radius:7px;padding:6px 9px;font-size:.8rem;cursor:pointer;color:var(--text-light);flex-shrink:0}
+.bld{background:none;border:none;color:var(--red);font-size:.85rem;cursor:pointer;padding:3px 5px;opacity:.45;flex-shrink:0}
+.bld:active{opacity:1}
+.lib-empty{text-align:center;color:var(--text-light);padding:28px;font-size:.88rem}
+.lib-foot{padding:11px 18px;border-top:1px solid var(--gray-border)}
+.bln{width:100%;background:none;border:2px dashed var(--blue);color:var(--blue);border-radius:8px;padding:9px;font-size:.88rem;font-weight:700;cursor:pointer}
+.lib-edit-form{background:var(--gray-bg);border-radius:9px;padding:13px;margin:7px 18px}
+/* Print */
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  header{position:static}
+  .no-print,.hbtns,.badd,.badd-sc,.badd-div,.div-arr,.sc-arr,.bxi,.bxd,.bism,.btn-new,.overlay{display:none!important}
+  main{padding:0;max-width:100%}
+  .card,.division{box-shadow:none;break-inside:avoid}
+  .div-body.hidden,.scope-body.hidden{display:block!important}
+  .div-name{color:#000!important}
+}
+/* Responsive */
+@media(max-width:600px){
+  .ig{grid-template-columns:1fr}
+  .ig .full{grid-column:1}
+  .sbody{grid-template-columns:1fr 1fr}
+  .ci-hdr,.ci-row{grid-template-columns:1fr 72px 74px 58px}
+  .ci-h{display:none}
+  .ci-hdr .hhrs{display:none}
+  .fr3{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
 <body>
-
 <header>
-  <div>
-    <h1>Riley Quick Bids</h1>
-    <p>Field Estimating</p>
+  <div><h1>Riley Quick Bids</h1><p>Field Estimating</p></div>
+  <div class="hbtns">
+    <button class="hbtn no-print" onclick="openLib(null,null)">Library</button>
+    <button class="hbtn white no-print" onclick="window.print()">Print / PDF</button>
   </div>
-  <button class="btn-print" onclick="window.print()">Print / PDF</button>
 </header>
 
+<!-- Item Modal -->
+<div class="overlay hidden" id="ov-item" onclick="ovClick(event,'ov-item')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-hdr"><h3 id="im-title">Cost Item</h3><button class="m-close" onclick="closeItem()">✕</button></div>
+    <div class="m-body" id="im-body"></div>
+    <div class="m-foot">
+      <button class="bs" onclick="closeItem()">Cancel</button>
+      <button class="bp" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Library Modal -->
+<div class="overlay ctr hidden" id="ov-lib" onclick="ovClick(event,'ov-lib')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-hdr"><h3>Cost Item Library</h3><button class="m-close" onclick="closeLib()">✕</button></div>
+    <div class="lib-search"><input type="search" id="ls-inp" placeholder="Search items…" oninput="renderLib()"/></div>
+    <div class="lib-divs" id="ls-divs"></div>
+    <div class="lib-list" id="ls-list"></div>
+    <div class="lib-foot no-print"><button class="bln" onclick="newLibItem()">+ New Library Item</button></div>
+  </div>
+</div>
+
 <main>
-
-  <!-- Job Info -->
-  <div class="card">
-    <h2>Job Information</h2>
-    <div class="info-grid">
-      <div>
-        <label>Customer Name</label>
-        <input type="text" id="customer" placeholder="John Smith" />
-      </div>
-      <div>
-        <label>Date</label>
-        <input type="date" id="date" />
-      </div>
-      <div>
-        <label>Job Address</label>
-        <input type="text" id="address" placeholder="123 Main St" />
-      </div>
-      <div>
-        <label>Phone / Email</label>
-        <input type="text" id="contact" placeholder="(555) 000-0000" />
-      </div>
-      <div class="full">
-        <label>Job Description</label>
-        <input type="text" id="job-desc" placeholder="e.g. Kitchen remodel — demo, framing, drywall, finish" />
-      </div>
-    </div>
+<!-- Job Info -->
+<div class="card">
+  <div class="card-title">Job Information</div>
+  <div class="ig">
+    <div><label>Customer Name</label><input type="text" id="f-cust" placeholder="John Smith" oninput="sf('customer',this.value)"/></div>
+    <div><label>Date</label><input type="date" id="f-date" oninput="sf('date',this.value)"/></div>
+    <div><label>Job Address</label><input type="text" id="f-addr" placeholder="123 Main St" oninput="sf('address',this.value)"/></div>
+    <div><label>Phone / Email</label><input type="text" id="f-cont" placeholder="(555) 000-0000" oninput="sf('contact',this.value)"/></div>
+    <div class="full"><label>Job Description</label><input type="text" id="f-desc" placeholder="Kitchen remodel — demo, framing, drywall, finish" oninput="sf('jobDesc',this.value)"/></div>
   </div>
+</div>
 
-  <!-- Line Items -->
-  <div class="card">
-    <h2>Line Items</h2>
-
-    <div class="line-items-header">
-      <span>Description</span>
-      <span>Qty</span>
-      <span>Unit Price</span>
-      <span>Subtotal</span>
-      <span></span>
-    </div>
-
-    <div id="line-items"></div>
-
-    <button class="btn-add no-print" onclick="addLine()">+ Add Line Item</button>
-
-    <div class="totals">
-      <div class="totals-row">
-        <span class="label">Subtotal</span>
-        <span class="value" id="subtotal-display">$0.00</span>
-      </div>
-      <div class="tax-row no-print">
-        <label for="tax-rate">Tax Rate (%)</label>
-        <input type="number" id="tax-rate" value="0" min="0" max="100" step="0.1" oninput="recalc()" />
-      </div>
-      <div class="totals-row">
-        <span class="label">Tax</span>
-        <span class="value" id="tax-display">$0.00</span>
-      </div>
-      <div class="totals-row grand">
-        <span class="label">TOTAL</span>
-        <span class="value" id="total-display">$0.00</span>
-      </div>
-    </div>
+<!-- Settings -->
+<div class="card">
+  <div class="stog" onclick="togSettings()">
+    <div class="card-title" style="margin-bottom:0">Estimate Settings</div>
+    <span id="sarr" style="color:var(--text-light);font-size:.88rem">▼</span>
   </div>
-
-  <!-- Notes -->
-  <div class="card">
-    <h2>Notes / Terms</h2>
-    <textarea id="notes" placeholder="e.g. 50% deposit required. Work to begin within 2 weeks of signed agreement. Valid for 30 days."></textarea>
+  <div class="sbody hidden" id="sbody">
+    <div><label>Default Labor Rate ($/hr)</label><input type="number" id="f-rate" min="0" step="1" oninput="sf('defaultLaborRate',+this.value)"/></div>
+    <div><label>Labor Profit %</label><input type="number" id="f-lp" min="0" step="1" oninput="sf('laborProfitPct',+this.value);renderSum()"/></div>
+    <div><label>Tax Rate %</label><input type="number" id="f-tax" min="0" step="0.1" oninput="sf('taxRate',+this.value);renderSum()"/></div>
   </div>
+</div>
 
-  <!-- New Estimate -->
-  <button class="btn-new no-print" onclick="confirmNew()">Start New Estimate</button>
+<!-- Divisions -->
+<div id="divs-wrap"></div>
+<button class="badd-div no-print" onclick="addDiv()">+ Add Division</button>
 
+<!-- Summary -->
+<div class="card"><div class="card-title">Cost Summary</div><div id="sum-body"></div></div>
+
+<!-- Notes -->
+<div class="card">
+  <div class="card-title">Notes / Terms</div>
+  <textarea id="f-notes" placeholder="e.g. 50% deposit required. Valid for 30 days." oninput="sf('notes',this.value)"></textarea>
+</div>
+
+<button class="btn-new no-print" onclick="newEst()">Start New Estimate</button>
 </main>
 
 <script>
-  let lineCount = 0;
+// ── DEFAULT LIBRARY ──────────────────────────────────────────────
+const DLIB=[
+  {id:'L001',div:'General Conditions',name:'Superintendent',unit:'DAY',hpu:8,equip:0,mat:0,rate:75,sub:0,other:0},
+  {id:'L002',div:'General Conditions',name:'Project Manager',unit:'HR',hpu:1,equip:0,mat:0,rate:85,sub:0,other:0},
+  {id:'L003',div:'General Conditions',name:'Dumpster rental',unit:'EA',hpu:0,equip:0,mat:0,rate:0,sub:375,other:0},
+  {id:'L004',div:'General Conditions',name:'Portable toilet',unit:'MO',hpu:0,equip:0,mat:0,rate:0,sub:195,other:0},
+  {id:'L005',div:'General Conditions',name:'Temp fencing',unit:'LF',hpu:0,equip:0,mat:0,rate:0,sub:2.5,other:0},
+  {id:'L010',div:'Demolition',name:'Demo — framing',unit:'SF',hpu:0.03,equip:0,mat:0,rate:50,sub:0,other:0},
+  {id:'L011',div:'Demolition',name:'Demo — concrete',unit:'CY',hpu:1.5,equip:0,mat:0,rate:55,sub:0,other:0},
+  {id:'L012',div:'Demolition',name:'Demo — drywall',unit:'SF',hpu:0.015,equip:0,mat:0,rate:45,sub:0,other:0},
+  {id:'L013',div:'Demolition',name:'Demo — roofing',unit:'SQ',hpu:1,equip:0,mat:0,rate:50,sub:0,other:0},
+  {id:'L020',div:'Concrete',name:'Ready-mix concrete',unit:'CY',hpu:0.5,equip:0,mat:120,rate:55,sub:0,other:0},
+  {id:'L021',div:'Concrete',name:'Concrete pump',unit:'CY',hpu:0,equip:3,mat:0,rate:0,sub:0,other:0},
+  {id:'L022',div:'Concrete',name:'Rebar #4',unit:'LF',hpu:0.02,equip:0,mat:0.55,rate:50,sub:0,other:0},
+  {id:'L023',div:'Concrete',name:'Wall forming',unit:'SFCA',hpu:0.08,equip:0.5,mat:1.2,rate:55,sub:0,other:0},
+  {id:'L024',div:'Concrete',name:'Slab on grade',unit:'CY',hpu:0.35,equip:0,mat:115,rate:55,sub:0,other:0},
+  {id:'L025',div:'Concrete',name:'Footings',unit:'CY',hpu:0.4,equip:0,mat:118,rate:55,sub:0,other:0},
+  {id:'L030',div:'Framing',name:'2×6 stud wall',unit:'LF',hpu:0.12,equip:0,mat:4.5,rate:55,sub:0,other:0},
+  {id:'L031',div:'Framing',name:'2×4 stud wall',unit:'LF',hpu:0.10,equip:0,mat:3.2,rate:55,sub:0,other:0},
+  {id:'L032',div:'Framing',name:'Wall sheathing',unit:'SF',hpu:0.02,equip:0,mat:1.1,rate:55,sub:0,other:0},
+  {id:'L033',div:'Framing',name:'Roof sheathing',unit:'SF',hpu:0.025,equip:0,mat:1.1,rate:55,sub:0,other:0},
+  {id:'L034',div:'Framing',name:'LVL / eng. beam',unit:'LF',hpu:0.18,equip:0,mat:14,rate:65,sub:0,other:0},
+  {id:'L035',div:'Framing',name:'Floor joist framing',unit:'SF',hpu:0.03,equip:0,mat:2.5,rate:55,sub:0,other:0},
+  {id:'L040',div:'Roofing',name:'Asphalt shingles',unit:'SQ',hpu:2.5,equip:0,mat:125,rate:55,sub:0,other:0},
+  {id:'L041',div:'Roofing',name:'Ice & water shield',unit:'SQ',hpu:0.5,equip:0,mat:78,rate:55,sub:0,other:0},
+  {id:'L042',div:'Roofing',name:'Roofing (sub)',unit:'SQ',hpu:0,equip:0,mat:0,rate:0,sub:280,other:0},
+  {id:'L050',div:'Drywall',name:'Hang ½" drywall',unit:'SF',hpu:0.012,equip:0,mat:0.45,rate:48,sub:0,other:0},
+  {id:'L051',div:'Drywall',name:'Tape & finish',unit:'SF',hpu:0.018,equip:0,mat:0.12,rate:48,sub:0,other:0},
+  {id:'L052',div:'Drywall',name:'Drywall (sub)',unit:'SF',hpu:0,equip:0,mat:0,rate:0,sub:1.85,other:0},
+  {id:'L060',div:'Paint',name:'Paint — walls',unit:'SF',hpu:0.010,equip:0,mat:0.30,rate:45,sub:0,other:0},
+  {id:'L061',div:'Paint',name:'Paint — ceilings',unit:'SF',hpu:0.012,equip:0,mat:0.30,rate:45,sub:0,other:0},
+  {id:'L062',div:'Paint',name:'Paint — exterior',unit:'SF',hpu:0.014,equip:0,mat:0.40,rate:48,sub:0,other:0},
+  {id:'L070',div:'Flooring',name:'LVP flooring',unit:'SF',hpu:0.015,equip:0,mat:3.5,rate:48,sub:0,other:0},
+  {id:'L071',div:'Flooring',name:'Ceramic tile',unit:'SF',hpu:0.06,equip:0,mat:4.5,rate:55,sub:0,other:0},
+  {id:'L072',div:'Flooring',name:'Carpet',unit:'SY',hpu:0.08,equip:0,mat:18,rate:48,sub:0,other:0},
+  {id:'L080',div:'Plumbing',name:'Plumbing (sub)',unit:'LS',hpu:0,equip:0,mat:0,rate:0,sub:1,other:0},
+  {id:'L090',div:'Electrical',name:'Electrical (sub)',unit:'LS',hpu:0,equip:0,mat:0,rate:0,sub:1,other:0},
+  {id:'L100',div:'HVAC',name:'HVAC (sub)',unit:'LS',hpu:0,equip:0,mat:0,rate:0,sub:1,other:0},
+  {id:'L110',div:'Excavation',name:'Excavation',unit:'CY',hpu:0,equip:0,mat:0,rate:0,sub:20,other:0},
+  {id:'L111',div:'Excavation',name:'Grading / site prep',unit:'HR',hpu:0,equip:0,mat:0,rate:0,sub:150,other:0},
+  {id:'L112',div:'Excavation',name:'Compacted fill',unit:'CY',hpu:0,equip:0,mat:0,rate:0,sub:14,other:0},
+];
 
-  function fmt(n) {
-    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
+// ── STATE ─────────────────────────────────────────────────────────
+let E={customer:'',date:'',address:'',contact:'',jobDesc:'',notes:'',
+       taxRate:0,laborProfitPct:15,defaultLaborRate:55,nextId:1,divisions:[]};
+let LIB=[];
+let LM={open:false,tDiv:null,tScope:null,fDiv:'All',editId:null};
+let IM={open:false,divId:null,scopeId:null,itemId:null};
 
-  function addLine(desc = '', qty = '', price = '') {
-    lineCount++;
-    const id = lineCount;
-    const container = document.getElementById('line-items');
+// ── UTILS ─────────────────────────────────────────────────────────
+function uid(){return 'x'+(E.nextId++)}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function fmt(n){return '$'+(+n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function fh(n){return(+n||0).toFixed(1)}
+function today(){return new Date().toISOString().split('T')[0]}
+function save(){localStorage.setItem('rqb3',JSON.stringify(E));localStorage.setItem('rqb3lib',JSON.stringify(LIB))}
+function load(){
+  try{const s=localStorage.getItem('rqb3');if(s)E=JSON.parse(s)}catch(e){}
+  try{const s=localStorage.getItem('rqb3lib');LIB=s?JSON.parse(s):DLIB.map(x=>({...x}))}catch(e){LIB=DLIB.map(x=>({...x}))}
+}
 
-    const row = document.createElement('div');
-    row.className = 'line-item';
-    row.id = 'row-' + id;
-    row.innerHTML = `
-      <input type="text"   class="desc"  placeholder="e.g. Framing labor"  value="${esc(desc)}" oninput="recalc()" />
-      <input type="number" class="qty"   placeholder="1"   min="0" step="any" value="${esc(qty)}"   oninput="recalc()" />
-      <input type="number" class="price" placeholder="0.00" min="0" step="any" value="${esc(price)}" oninput="recalc()" />
-      <span  class="subtotal">—</span>
-      <button class="btn-remove no-print" onclick="removeLine(${id})" aria-label="Remove">✕</button>
-    `;
-    container.appendChild(row);
-    recalc();
-    // Focus description field on new row
-    row.querySelector('.desc').focus();
-  }
+// ── CALCULATIONS ──────────────────────────────────────────────────
+function ci(it){
+  const qty=+it.qty||0;
+  const hpu=it.useUph?(+it.uph>0?1/+it.uph:0):(+it.hpu||0);
+  const lh=qty*hpu;
+  const eq=qty*(+it.equip||0),mt=qty*(+it.mat||0),lb=lh*(+it.rate||0),sb=qty*(+it.sub||0),ot=qty*(+it.other||0);
+  return{qty,lh,eq,mt,lb,sb,ot,tot:eq+mt+lb+sb+ot};
+}
+function cs(scope){const t={lh:0,eq:0,mt:0,lb:0,sb:0,ot:0,tot:0};for(const it of scope.items){const c=ci(it);for(const k in t)t[k]+=c[k];}return t}
+function cd(div){const t={lh:0,eq:0,mt:0,lb:0,sb:0,ot:0,tot:0};for(const s of div.scopes){const c=cs(s);for(const k in t)t[k]+=c[k];}return t}
+function ca(){
+  const t={lh:0,eq:0,mt:0,lb:0,sb:0,ot:0,tot:0};
+  for(const d of E.divisions){const c=cd(d);for(const k in t)t[k]+=c[k];}
+  const lp=t.lb*((+E.laborProfitPct||0)/100);
+  const sub=t.tot+lp;const tax=sub*((+E.taxRate||0)/100);
+  return{...t,lp,sub,tax,grand:sub+tax};
+}
 
-  function esc(s) {
-    return String(s).replace(/"/g, '&quot;');
-  }
+// ── FIELD SAVE ────────────────────────────────────────────────────
+function sf(k,v){E[k]=v;save()}
 
-  function removeLine(id) {
-    const row = document.getElementById('row-' + id);
-    if (row) row.remove();
-    recalc();
-  }
+// ── RENDER ────────────────────────────────────────────────────────
+function render(){renderDivs();renderSum();save()}
 
-  function recalc() {
-    const rows = document.querySelectorAll('.line-item');
-    let subtotal = 0;
-    rows.forEach(row => {
-      const qty   = parseFloat(row.querySelector('.qty').value)   || 0;
-      const price = parseFloat(row.querySelector('.price').value) || 0;
-      const sub   = qty * price;
-      subtotal += sub;
-      row.querySelector('.subtotal').textContent = sub > 0 ? fmt(sub) : '—';
-    });
-    const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
-    const tax     = subtotal * (taxRate / 100);
-    const total   = subtotal + tax;
+function renderDivs(){
+  const w=document.getElementById('divs-wrap');
+  w.innerHTML=E.divisions.map(d=>divH(d)).join('');
+}
 
-    document.getElementById('subtotal-display').textContent = fmt(subtotal);
-    document.getElementById('tax-display').textContent      = fmt(tax);
-    document.getElementById('total-display').textContent    = fmt(total);
-  }
+function divH(d){
+  const t=cd(d);
+  return`<div class="division" id="D${d.id}">
+<div class="div-hdr">
+  <button class="div-arr${d.col?' col':''}" onclick="togDiv('${d.id}')">▼</button>
+  <input class="div-name" value="${esc(d.name)}" placeholder="Division name" onclick="event.stopPropagation()" oninput="updDivN('${d.id}',this.value)"/>
+  <span class="div-tot">${fmt(t.tot)}</span>
+  <button class="bxi no-print" onclick="rmDiv('${d.id}')" title="Remove">✕</button>
+</div>
+<div class="div-body${d.col?' hidden':''}" id="DB${d.id}">
+  ${d.scopes.map(s=>scopeH(s,d.id)).join('')}
+  <button class="badd-sc no-print" onclick="addScope('${d.id}')">+ Add Scope Item</button>
+</div></div>`}
 
-  function confirmNew() {
-    if (confirm('Start a new estimate? This will clear the current one.')) {
-      // Clear fields
-      ['customer','date','address','contact','job-desc','notes'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      document.getElementById('tax-rate').value = '0';
-      document.getElementById('line-items').innerHTML = '';
-      lineCount = 0;
-      recalc();
-      // Set today's date
-      document.getElementById('date').value = new Date().toISOString().split('T')[0];
-      addLine();
-    }
-  }
+function scopeH(s,dId){
+  const t=cs(s);
+  const rows=s.items.length?`<div class="ci-hdr"><span>Item</span><span>Qty/Unit</span><span class="hhrs">Labor Hrs</span><span>Total</span><span></span></div>${s.items.map(it=>itemH(it,dId,s.id)).join('')}`:'';
+  return`<div class="scope" id="SC${s.id}">
+<div class="scope-hdr">
+  <button class="sc-arr${s.col?' col':''}" onclick="togScope('${dId}','${s.id}')">▼</button>
+  <input class="sc-name" value="${esc(s.name)}" placeholder="Scope item name" onclick="event.stopPropagation()" oninput="updScN('${dId}','${s.id}',this.value)"/>
+  <span class="sc-tot">${fmt(t.tot)}</span>
+  <button class="bxd no-print" onclick="rmScope('${dId}','${s.id}')" title="Remove">✕</button>
+</div>
+<div class="scope-body${s.col?' hidden':''}" id="SB${s.id}">
+  <div id="IT${s.id}">${rows}</div>
+  <div class="add-row no-print">
+    <button class="badd" onclick="openNewItem('${dId}','${s.id}',null)">+ Custom Item</button>
+    <button class="badd" onclick="openLib('${dId}','${s.id}')">+ From Library</button>
+  </div>
+</div></div>`}
 
-  // Init
-  document.getElementById('date').value = new Date().toISOString().split('T')[0];
-  addLine();
+function itemH(it,dId,sId){
+  const c=ci(it);
+  const q=it.qty?(it.qty+(it.unit?' '+it.unit:'')):'—';
+  const h=c.lh>0?fh(c.lh)+' hr':'—';
+  return`<div class="ci-row" id="IT_${it.id}">
+  <span class="ci-n">${esc(it.name)||'<i style="color:var(--text-light)">Unnamed</i>'}</span>
+  <span class="ci-q">${esc(q)}</span>
+  <span class="ci-h">${h}</span>
+  <span class="ci-t">${c.tot>0?fmt(c.tot):'—'}</span>
+  <span class="ci-a">
+    <button class="bism" onclick="openEditItem('${dId}','${sId}','${it.id}')" title="Edit">✎</button>
+    <button class="bism d" onclick="rmItem('${dId}','${sId}','${it.id}')" title="Remove">✕</button>
+  </span></div>`}
+
+function renderSum(){
+  const t=ca();
+  const lp=+E.laborProfitPct||0,tx=+E.taxRate||0;
+  document.getElementById('sum-body').innerHTML=`<div class="sum-grid">
+  <span class="sum-lbl">Equipment</span><span class="sum-val">${fmt(t.eq)}</span>
+  <span class="sum-lbl">Material</span><span class="sum-val">${fmt(t.mt)}</span>
+  <span class="sum-lbl">Labor <span style="font-size:.8rem;color:var(--text-light)">(${fh(t.lh)} hrs)</span></span><span class="sum-val">${fmt(t.lb)}</span>
+  <span class="sum-lbl ind">+ Labor Profit (${lp}%)</span><span class="sum-val">${fmt(t.lp)}</span>
+  <span class="sum-lbl">Subcontractors</span><span class="sum-val">${fmt(t.sb)}</span>
+  <span class="sum-lbl">Other</span><span class="sum-val">${fmt(t.ot)}</span>
+  <div class="sum-div"></div><div class="sum-div"></div>
+  <span class="sum-lbl">Subtotal</span><span class="sum-val">${fmt(t.sub)}</span>
+  <span class="sum-lbl">Tax (${tx}%)</span><span class="sum-val">${fmt(t.tax)}</span>
+  <div class="sum-div"></div><div class="sum-div"></div>
+  <span class="sum-total-lbl">TOTAL</span><span class="sum-total-val">${fmt(t.grand)}</span>
+</div>`}
+
+// ── DIVISION CRUD ─────────────────────────────────────────────────
+function addDiv(){
+  E.divisions.push({id:uid(),name:'',col:false,scopes:[]});
+  render();
+  document.querySelectorAll('.div-name').forEach((el,i,a)=>{if(i===a.length-1)el.focus()});
+}
+function rmDiv(id){
+  if(!confirm('Remove this division and all its items?'))return;
+  E.divisions=E.divisions.filter(d=>d.id!==id);render();
+}
+function updDivN(id,v){const d=E.divisions.find(d=>d.id===id);if(d){d.name=v;save()}}
+function togDiv(id){
+  const d=E.divisions.find(d=>d.id===id);if(!d)return;
+  d.col=!d.col;
+  document.getElementById('DB'+id)?.classList.toggle('hidden',d.col);
+  document.querySelector(`#D${id} .div-arr`)?.classList.toggle('col',d.col);
+  save();
+}
+
+// ── SCOPE CRUD ────────────────────────────────────────────────────
+function addScope(dId){
+  const d=E.divisions.find(d=>d.id===dId);if(!d)return;
+  d.scopes.push({id:uid(),name:'',col:false,items:[]});
+  render();
+  document.querySelectorAll('.sc-name').forEach((el,i,a)=>{if(i===a.length-1)el.focus()});
+}
+function rmScope(dId,sId){
+  if(!confirm('Remove this scope and all its items?'))return;
+  const d=E.divisions.find(d=>d.id===dId);
+  if(d)d.scopes=d.scopes.filter(s=>s.id!==sId);render();
+}
+function updScN(dId,sId,v){
+  const d=E.divisions.find(d=>d.id===dId);
+  const s=d?.scopes.find(s=>s.id===sId);
+  if(s){s.name=v;save()}
+}
+function togScope(dId,sId){
+  const d=E.divisions.find(d=>d.id===dId);
+  const s=d?.scopes.find(s=>s.id===sId);if(!s)return;
+  s.col=!s.col;
+  document.getElementById('SB'+sId)?.classList.toggle('hidden',s.col);
+  document.querySelector(`#SC${sId} .sc-arr`)?.classList.toggle('col',s.col);
+  save();
+}
+
+// ── ITEM CRUD ─────────────────────────────────────────────────────
+function getScope(dId,sId){
+  return E.divisions.find(d=>d.id===dId)?.scopes.find(s=>s.id===sId);
+}
+function rmItem(dId,sId,iId){
+  const s=getScope(dId,sId);if(!s)return;
+  s.items=s.items.filter(i=>i.id!==iId);render();
+}
+
+// ── ITEM MODAL ────────────────────────────────────────────────────
+function openNewItem(dId,sId,libIt){
+  IM={open:true,divId:dId,scopeId:sId,itemId:null};
+  const it=libIt?{...libIt,qty:''}:{name:'',qty:'',unit:'',useUph:false,hpu:0,uph:0,
+    equip:0,mat:0,rate:E.defaultLaborRate||55,sub:0,other:0};
+  showItemModal(it,'New Cost Item');
+}
+function openEditItem(dId,sId,iId){
+  IM={open:true,divId:dId,scopeId:sId,itemId:iId};
+  const s=getScope(dId,sId);
+  const it=s?.items.find(i=>i.id===iId);if(!it)return;
+  showItemModal(it,'Edit Cost Item');
+}
+function showItemModal(it,title){
+  document.getElementById('im-title').textContent=title;
+  document.getElementById('ov-item').classList.remove('hidden');
+  const uu=!!it.useUph;
+  document.getElementById('im-body').innerHTML=`
+<div class="fr"><label>Item Name</label><input type="text" id="im-n" value="${esc(it.name)}" placeholder="e.g. 2×6 stud wall" oninput="prevItem()"/></div>
+<div class="fr2">
+  <div><label>Quantity</label><input type="number" id="im-q" value="${esc(it.qty)}" min="0" step="any" placeholder="0" oninput="prevItem()"/></div>
+  <div><label>Unit</label><input type="text" id="im-u" value="${esc(it.unit)}" placeholder="SF, LF, CY…"/></div>
+</div>
+<div class="sec-lbl">Labor</div>
+<div class="tog-grp">
+  <button class="tog-btn${!uu?' on':''}" id="tb-hpu" onclick="setTog(false)">Hrs / Unit</button>
+  <button class="tog-btn${uu?' on':''}" id="tb-uph" onclick="setTog(true)">Units / Hr</button>
+</div>
+<div class="fr2">
+  <div><label id="lbl-tog">${uu?'Units per Hour':'Hours per Unit'}</label><input type="number" id="im-hpu" value="${esc(uu?it.uph:it.hpu)}" min="0" step="any" placeholder="0" oninput="prevItem()"/></div>
+  <div><label>Labor Rate ($/hr)</label><input type="number" id="im-r" value="${esc(it.rate||E.defaultLaborRate||55)}" min="0" step="1" oninput="prevItem()"/></div>
+</div>
+<div class="sec-lbl">Cost per Unit ($/unit — labor uses $/hr above)</div>
+<div class="fr3">
+  <div><label>Equipment</label><input type="number" id="im-eq" value="${esc(it.equip||0)}" min="0" step="any" oninput="prevItem()"/></div>
+  <div><label>Material</label><input type="number" id="im-mt" value="${esc(it.mat||0)}" min="0" step="any" oninput="prevItem()"/></div>
+  <div><label>Sub</label><input type="number" id="im-sb" value="${esc(it.sub||0)}" min="0" step="any" oninput="prevItem()"/></div>
+</div>
+<div class="fr2">
+  <div><label>Other</label><input type="number" id="im-ot" value="${esc(it.other||0)}" min="0" step="any" oninput="prevItem()"/></div>
+  <div></div>
+</div>
+<input type="hidden" id="im-uu" value="${uu?'1':'0'}"/>
+<div class="prev-box" id="im-prev"></div>`;
+  prevItem();
+  setTimeout(()=>document.getElementById('im-n')?.focus(),50);
+}
+function setTog(uu){
+  document.getElementById('im-uu').value=uu?'1':'0';
+  document.getElementById('tb-hpu').classList.toggle('on',!uu);
+  document.getElementById('tb-uph').classList.toggle('on',uu);
+  document.getElementById('lbl-tog').textContent=uu?'Units per Hour':'Hours per Unit';
+  prevItem();
+}
+function prevItem(){
+  const uu=document.getElementById('im-uu')?.value==='1';
+  const qty=+document.getElementById('im-q')?.value||0;
+  const hpv=+document.getElementById('im-hpu')?.value||0;
+  const r=+document.getElementById('im-r')?.value||0;
+  const eq=+document.getElementById('im-eq')?.value||0;
+  const mt=+document.getElementById('im-mt')?.value||0;
+  const sb=+document.getElementById('im-sb')?.value||0;
+  const ot=+document.getElementById('im-ot')?.value||0;
+  const hpu=uu?(hpv>0?1/hpv:0):hpv;
+  const lh=qty*hpu;
+  const eT=qty*eq,mT=qty*mt,lT=lh*r,sT=qty*sb,oT=qty*ot,tot=eT+mT+lT+sT+oT;
+  const p=document.getElementById('im-prev');if(!p)return;
+  p.innerHTML=`<div class="prev-chips">
+  <div class="prev-chip"><b>Equip</b>${fmt(eT)}</div>
+  <div class="prev-chip"><b>Mat</b>${fmt(mT)}</div>
+  <div class="prev-chip"><b>Labor</b>${fmt(lT)} <span style="color:var(--text-light)">${fh(lh)} hrs</span></div>
+  <div class="prev-chip"><b>Sub</b>${fmt(sT)}</div>
+  <div class="prev-chip"><b>Other</b>${fmt(oT)}</div>
+</div><div class="prev-tot">Item Total: ${fmt(tot)}</div>`;
+}
+function closeItem(){document.getElementById('ov-item').classList.add('hidden');IM.open=false}
+function saveItem(){
+  const uu=document.getElementById('im-uu').value==='1';
+  const hpv=+document.getElementById('im-hpu').value||0;
+  const it={
+    name:document.getElementById('im-n').value.trim(),
+    qty:+document.getElementById('im-q').value||0,
+    unit:document.getElementById('im-u').value.trim(),
+    useUph:uu,hpu:uu?0:hpv,uph:uu?hpv:0,
+    rate:+document.getElementById('im-r').value||0,
+    equip:+document.getElementById('im-eq').value||0,
+    mat:+document.getElementById('im-mt').value||0,
+    sub:+document.getElementById('im-sb').value||0,
+    other:+document.getElementById('im-ot').value||0,
+  };
+  const s=getScope(IM.divId,IM.scopeId);if(!s)return;
+  if(IM.itemId){const idx=s.items.findIndex(i=>i.id===IM.itemId);if(idx>=0)s.items[idx]={...s.items[idx],...it}}
+  else s.items.push({id:uid(),...it});
+  closeItem();render();
+}
+
+// ── LIBRARY MODAL ─────────────────────────────────────────────────
+function openLib(dId,sId){
+  LM={open:true,tDiv:dId,tScope:sId,fDiv:'All',editId:null};
+  document.getElementById('ov-lib').classList.remove('hidden');
+  document.getElementById('ls-inp').value='';
+  renderLibDivs();renderLib();
+}
+function closeLib(){document.getElementById('ov-lib').classList.add('hidden');LM.open=false}
+function ovClick(e,id){if(e.target.id===id){id==='ov-item'?closeItem():closeLib()}}
+function renderLibDivs(){
+  const divs=['All',...new Set(LIB.map(l=>l.div))];
+  document.getElementById('ls-divs').innerHTML=divs.map(d=>
+    `<button class="lib-chip${d===LM.fDiv?' on':''}" onclick="setLibDiv('${esc(d)}')">${esc(d)}</button>`
+  ).join('');
+}
+function setLibDiv(d){LM.fDiv=d;renderLibDivs();renderLib()}
+function renderLib(){
+  const q=(document.getElementById('ls-inp')?.value||'').toLowerCase();
+  const items=LIB.filter(l=>{
+    const md=LM.fDiv==='All'||l.div===LM.fDiv;
+    const mq=!q||l.name.toLowerCase().includes(q)||l.div.toLowerCase().includes(q);
+    return md&&mq;
+  });
+  const el=document.getElementById('ls-list');
+  if(!items.length){el.innerHTML='<div class="lib-empty">No items found</div>';return}
+  el.innerHTML=items.map(l=>{
+    const parts=[];
+    if(l.hpu)parts.push(l.hpu+'hr/'+l.unit);
+    if(l.rate)parts.push('$'+l.rate+'/hr');
+    if(l.equip)parts.push('Eq:'+fmt(l.equip)+'/unit');
+    if(l.mat)parts.push('Mat:'+fmt(l.mat)+'/unit');
+    if(l.sub)parts.push('Sub:'+fmt(l.sub)+'/unit');
+    const addBtn=LM.tScope?`<button class="bla" onclick="selLib('${l.id}')">Add</button>`:'';
+    return`<div class="lib-item" id="LR${l.id}">
+  <div class="lib-item-info">
+    <div class="lib-item-name">${esc(l.name)}</div>
+    <div class="lib-item-meta">${esc(l.div)}${l.unit?' · '+esc(l.unit):''}${parts.length?' — '+parts.join(' | '):''}</div>
+  </div>
+  ${addBtn}
+  <button class="ble" onclick="libEdit('${l.id}')">Edit</button>
+  <button class="bld" onclick="libDel('${l.id}')" title="Delete">✕</button>
+</div>`;
+  }).join('');
+}
+function selLib(lId){
+  const l=LIB.find(x=>x.id===lId);if(!l)return;
+  const tDiv=LM.tDiv,tScope=LM.tScope;
+  closeLib();
+  openNewItem(tDiv,tScope,{name:l.name,qty:'',unit:l.unit||'',
+    useUph:!!l.useUph,hpu:l.hpu||0,uph:l.uph||0,
+    equip:l.equip||0,mat:l.mat||0,rate:l.rate||E.defaultLaborRate||55,
+    sub:l.sub||0,other:l.other||0});
+}
+function libEdit(lId){
+  document.getElementById('lib-edit-form')?.remove();
+  const l=LIB.find(x=>x.id===lId)||{};
+  const row=document.getElementById('LR'+lId);if(!row)return;
+  const f=document.createElement('div');
+  f.className='lib-edit-form';f.id='lib-edit-form';
+  f.innerHTML=`<div style="font-weight:700;font-size:.88rem;margin-bottom:11px">Edit Library Item</div>
+<div class="fr2"><div><label>Name</label><input id="le-n" value="${esc(l.name||'')}"/></div><div><label>Division</label><input id="le-d" value="${esc(l.div||'')}"/></div></div>
+<div class="fr2"><div><label>Unit</label><input id="le-u" value="${esc(l.unit||'')}"/></div><div><label>Hrs/Unit</label><input type="number" id="le-h" value="${l.hpu||0}" min="0" step="any"/></div></div>
+<div class="fr3">
+  <div><label>Equip $/unit</label><input type="number" id="le-eq" value="${l.equip||0}" min="0" step="any"/></div>
+  <div><label>Mat $/unit</label><input type="number" id="le-mt" value="${l.mat||0}" min="0" step="any"/></div>
+  <div><label>Labor $/hr</label><input type="number" id="le-r" value="${l.rate||0}" min="0" step="1"/></div>
+</div>
+<div class="fr2"><div><label>Sub $/unit</label><input type="number" id="le-sb" value="${l.sub||0}" min="0" step="any"/></div><div><label>Other $/unit</label><input type="number" id="le-ot" value="${l.other||0}" min="0" step="any"/></div></div>
+<div style="display:flex;gap:8px;margin-top:4px">
+  <button class="bp" style="font-size:.88rem;padding:10px" onclick="libSave('${lId}')">Save</button>
+  <button class="bs" style="font-size:.88rem;padding:10px" onclick="libCancel()">Cancel</button>
+</div>`;
+  row.insertAdjacentElement('afterend',f);
+}
+function libSave(lId){
+  const isNew=lId==='__new__';
+  const obj={id:isNew?'C'+Date.now():lId,
+    div:document.getElementById('le-d').value.trim(),
+    name:document.getElementById('le-n').value.trim(),
+    unit:document.getElementById('le-u').value.trim(),
+    hpu:+document.getElementById('le-h').value||0,uph:0,useUph:false,
+    equip:+document.getElementById('le-eq').value||0,
+    mat:+document.getElementById('le-mt').value||0,
+    rate:+document.getElementById('le-r').value||0,
+    sub:+document.getElementById('le-sb').value||0,
+    other:+document.getElementById('le-ot').value||0};
+  if(isNew)LIB.push(obj);
+  else{const i=LIB.findIndex(x=>x.id===lId);if(i>=0)LIB[i]=obj}
+  save();libCancel();renderLibDivs();renderLib();
+}
+function libCancel(){document.getElementById('lib-edit-form')?.remove()}
+function newLibItem(){
+  libCancel();
+  const list=document.getElementById('ls-list');
+  const f=document.createElement('div');f.className='lib-edit-form';f.id='lib-edit-form';
+  f.innerHTML=`<div style="font-weight:700;font-size:.88rem;margin-bottom:11px">New Library Item</div>
+<div class="fr2"><div><label>Name</label><input id="le-n" placeholder="Item name"/></div><div><label>Division</label><input id="le-d" placeholder="e.g. Framing"/></div></div>
+<div class="fr2"><div><label>Unit</label><input id="le-u" placeholder="SF, LF, CY…"/></div><div><label>Hrs/Unit</label><input type="number" id="le-h" value="0" min="0" step="any"/></div></div>
+<div class="fr3">
+  <div><label>Equip $/unit</label><input type="number" id="le-eq" value="0" min="0" step="any"/></div>
+  <div><label>Mat $/unit</label><input type="number" id="le-mat" value="0" min="0" step="any"/></div>
+  <div><label>Labor $/hr</label><input type="number" id="le-r" value="${E.defaultLaborRate||55}" min="0" step="1"/></div>
+</div>
+<div class="fr2"><div><label>Sub $/unit</label><input type="number" id="le-sb" value="0" min="0" step="any"/></div><div><label>Other $/unit</label><input type="number" id="le-ot" value="0" min="0" step="any"/></div></div>
+<div style="display:flex;gap:8px;margin-top:4px">
+  <button class="bp" style="font-size:.88rem;padding:10px" onclick="libSave('__new__')">Add to Library</button>
+  <button class="bs" style="font-size:.88rem;padding:10px" onclick="libCancel()">Cancel</button>
+</div>`;
+  list.insertAdjacentElement('beforebegin',f);
+  setTimeout(()=>document.getElementById('le-n')?.focus(),50);
+}
+function libDel(lId){
+  if(!confirm('Remove from library?'))return;
+  LIB=LIB.filter(x=>x.id!==lId);save();renderLib();
+}
+
+// ── SETTINGS TOGGLE ───────────────────────────────────────────────
+function togSettings(){
+  const b=document.getElementById('sbody');
+  const a=document.getElementById('sarr');
+  b.classList.toggle('hidden');
+  a.textContent=b.classList.contains('hidden')?'▶':'▼';
+}
+
+// ── NEW ESTIMATE ──────────────────────────────────────────────────
+function newEst(){
+  if(!confirm('Start a new estimate? This will clear all current data.'))return;
+  E={customer:'',date:today(),address:'',contact:'',jobDesc:'',notes:'',
+     taxRate:+E.taxRate||0,laborProfitPct:+E.laborProfitPct||15,
+     defaultLaborRate:+E.defaultLaborRate||55,nextId:1,divisions:[]};
+  populateFields();render();
+}
+
+// ── POPULATE FORM FIELDS ──────────────────────────────────────────
+function populateFields(){
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v??''};
+  s('f-cust',E.customer);s('f-date',E.date||today());s('f-addr',E.address);
+  s('f-cont',E.contact);s('f-desc',E.jobDesc);s('f-notes',E.notes);
+  s('f-rate',E.defaultLaborRate??55);s('f-lp',E.laborProfitPct??15);s('f-tax',E.taxRate??0);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+load();
+if(!E.date)E.date=today();
+populateFields();
+render();
 </script>
-
 </body>
 </html>
